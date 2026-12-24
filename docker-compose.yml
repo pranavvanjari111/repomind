@@ -1,0 +1,65 @@
+# Production: https://DOMAIN -> web (Caddy) -> backend -> ollama. Only "web" can be reached from outside.
+# Settings come from the .env file next to this file. See docs/DEPLOY.md.
+x-common: &common
+  restart: unless-stopped
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  web:
+    <<: *common
+    build: { context: ., dockerfile: deploy/web.Dockerfile }
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: [caddy_data:/data, caddy_config:/config]
+    networks: [public, internal]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      backend: { condition: service_healthy }
+
+  backend:
+    <<: *common
+    build: ./backend
+    environment:
+      ENVIRONMENT: production
+      APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD in .env}
+      ALLOWED_HOSTS: localhost,127.0.0.1,${DOMAIN}
+      DATA_DIR: /data
+      OLLAMA_BASE_URL: http://ollama:11434
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5-coder:3b}
+      OLLAMA_NUM_CTX: ${OLLAMA_NUM_CTX:-8192}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-600}
+      MAX_REVIEW_CHUNKS: ${MAX_REVIEW_CHUNKS:-24}
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-100}
+    volumes: [repomind_data:/data]
+    networks: [internal]          # no route to the internet
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  ollama:
+    <<: *common
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    volumes: [ollama_models:/root/.ollama]
+    networks: [internal, download]
+    healthcheck: { test: ["CMD", "ollama", "list"], interval: 10s, timeout: 5s, retries: 12 }
+
+  # Downloads the model once, then stops. RepoMind works without AI answers until it is done.
+  model:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    environment: { OLLAMA_HOST: "http://ollama:11434" }
+    entrypoint: ["ollama", "pull", "${LLM_MODEL:-qwen2.5-coder:3b}"]
+    networks: [internal]
+    restart: on-failure:5
+    depends_on:
+      ollama: { condition: service_healthy }
+
+networks:
+  public:
+  download:                       # lets Ollama fetch models
+  internal: { internal: true }
+
+volumes:
+  caddy_data:
+  caddy_config:
+  repomind_data:
+  ollama_models:

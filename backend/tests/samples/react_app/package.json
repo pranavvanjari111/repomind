@@ -1,0 +1,16 @@
+{
+  "name": "notes-ui",
+  "private": true,
+  "scripts": { "dev": "vite", "build": "vite build" },
+  "dependencies": {
+    "axios": "latest",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.0"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0",
+    "typescript": "^5.5.0",
+    "vite": "^5.4.0"
+  }
+}

@@ -1,0 +1,10 @@
+.env
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+/backend/data/
+
+# The sample projects are test data; mern_app/.env holds made-up values on purpose.
+!/backend/tests/samples/**
