@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     max_archive_files: int = 10_000
 
     ollama_base_url: str = "http://127.0.0.1:11434"     # not "localhost": Windows may try IPv6 first
+    ollama_api_key: str = ""            # only for an Ollama behind tools/ollama_gateway.py
     llm_model: str = "qwen2.5-coder:3b"
     ollama_num_ctx: int = Field(default=8192, ge=4096)
     llm_max_output_tokens: int = 2048

@@ -29,7 +29,7 @@ _fix_locks: dict[str, threading.Lock] = defaultdict(threading.Lock)
 
 def get_llm() -> OllamaLLM:
     s = get_settings()
-    return OllamaLLM(s.llm_model, s.ollama_base_url, s.ollama_num_ctx, s.llm_max_output_tokens, s.llm_timeout_seconds)
+    return OllamaLLM(s.llm_model, s.ollama_base_url, s.ollama_num_ctx, s.llm_max_output_tokens, s.llm_timeout_seconds, s.ollama_api_key)
 
 
 _model_state: tuple[tuple, float, str | None] | None = None      # (settings, time, problem)

@@ -87,7 +87,7 @@ class FakeOllama:
                     return self.reply(404, {"error": "model not found"})
                 if outer.mode == "error":
                     return self.reply(500, {"error": "out of memory"})
-                if body.get("stream"):
+                if "format" not in body:
                     return self.stream_answer()
                 text = "Sorry, I cannot do that." if outer.mode == "garbage" else f"```json\n{json.dumps(answer(body['format'], prompt))}\n```"
                 try:
